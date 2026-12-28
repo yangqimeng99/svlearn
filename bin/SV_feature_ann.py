@@ -98,13 +98,31 @@ def process_biser_out(biser_file, Satellite_bed):
 
 
 def sv_class_based_SDs(sv_bed, sd_bed):
-	svBed_intersect_SDsBed = (sv_bed.intersect(sd_bed, wao=True)
-						   .to_dataframe(names=['chr', 'start', 'end', 'sv_id', 'sv_type', 'sd_chr', 'sd_start', 'sd_end', 'overlap_length'], dtype={'chr': str}))
+	sv_columns = ['chr', 'start', 'end', 'sv_id', 'sv_type']
+	sd_columns = ['sd_chr', 'sd_start', 'sd_end', 'overlap_length']
+	dtype = {'chr': str, 'sv_id': str}
 
-	svBed_intersect_SDsBed_length = (svBed_intersect_SDsBed[['sv_id', 'overlap_length']]
-								   .groupby('sv_id')['overlap_length'].sum().reset_index())
-	
-	svBed_df = sv_bed.to_dataframe(names=['chr', 'start', 'end', 'sv_id', 'sv_type'])
+	svBed_intersect_SDsBed = (
+		sv_bed.intersect(sd_bed, wao=True)
+		.to_dataframe(
+			names=sv_columns + sd_columns,
+			dtype=dtype,
+			keep_default_na=False
+		)
+	)
+
+	svBed_intersect_SDsBed_length = (
+		svBed_intersect_SDsBed[['sv_id', 'overlap_length']]
+		.groupby('sv_id')['overlap_length']
+		.sum()
+		.reset_index()
+	)
+
+	svBed_df = sv_bed.to_dataframe(
+		names=sv_columns,
+		dtype=dtype,
+		keep_default_na=False
+	)
 
 	df_merged = pd.merge(svBed_df, svBed_intersect_SDsBed_length, on='sv_id', how='left')
 	df_merged['sv_length'] = df_merged['end'] - df_merged['start']
@@ -117,10 +135,19 @@ def sv_class_based_SDs(sv_bed, sd_bed):
 
 
 def svBed_intersect_Repeat(sv_bed, repeat_bed, repeat_type):
-	svBed_intersect_repeatsBed = (sv_bed.intersect(repeat_bed, wao=True)
-							  .sort()
-							  .groupby(g=[1,2,3,4,5], c=9, o=['sum'])
-							  .to_dataframe(names=['chr', 'start', 'end', 'sv_id', 'sv_type' ,repeat_type], dtype={'chr': str}))
+	sv_columns = ['chr', 'start', 'end', 'sv_id', 'sv_type']
+	dtype = {'chr': str, 'sv_id': str}
+
+	svBed_intersect_repeatsBed = (
+		sv_bed.intersect(repeat_bed, wao=True)
+		.sort()
+		.groupby(g=[1, 2, 3, 4, 5], c=9, o=['sum'])
+		.to_dataframe(
+			names=sv_columns + [repeat_type],
+			dtype=dtype,
+			keep_default_na=False
+		)
+	)
 	
 	svBed_intersect_repeatsBed['sv_length'] = svBed_intersect_repeatsBed['end'] - svBed_intersect_repeatsBed['start']
 	
@@ -211,10 +238,19 @@ def sv_class_based_Repeats(sv_bed, RM_bed_dict, trf_VNTR_bed, trf_STR_bed):
 	return sv_repeat_class_df
 
 def sv_class_based_onlyTRF(sv_bed, trf_bed):
-	svBed_intersect_TR = (sv_bed.intersect(trf_bed, wao=True).sort()
-					   .to_dataframe(names=['chr', 'start', 'end', 'sv_id', 'sv_type', 
-							 'TR_chr', 'TR_start', 'TR_end','overlap_length'], 
-					  dtype={'chr': str}))
+	sv_columns = ['chr', 'start', 'end', 'sv_id', 'sv_type']
+	tr_columns = ['TR_chr', 'TR_start', 'TR_end', 'overlap_length']
+	dtype = {'chr': str, 'sv_id': str}
+
+	svBed_intersect_TR = (
+		sv_bed.intersect(trf_bed, wao=True)
+		.sort()
+		.to_dataframe(
+			names=sv_columns + tr_columns,
+			dtype=dtype,
+			keep_default_na=False
+		)
+	)
 	
 	svBed_intersect_TR['sv_length'] = svBed_intersect_TR['end'] - svBed_intersect_TR['start']
 	svBed_intersect_TR['TR_length'] = svBed_intersect_TR['TR_end'] - svBed_intersect_TR['TR_start']

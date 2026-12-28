@@ -58,8 +58,8 @@ def main(args=None):
     out_name = parsed_args.name
     out_file = parsed_args.out
 
-    sv_feature = pl.read_csv(sv_feature_file, separator='\t')
-    align_feature = pl.read_csv(align_feature_file, separator='\t', null_values=["-"])
+    sv_feature = pl.read_csv(sv_feature_file, separator='\t', dtypes={"sv_id": pl.Utf8})
+    align_feature = pl.read_csv(align_feature_file, separator='\t', null_values=["-"], dtypes={"sv_id": pl.Utf8})
     paragraph_feature_file = None if paragraph_feature_file == "None" else paragraph_feature_file
     if paragraph_feature_file is not None:
         current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -87,7 +87,7 @@ def main(args=None):
 			'ref_FT': [0, 1, 2, 3, 4, 5, 6],
 			'alt_FT': [0, 1, 2, 3, 4, 5, 6]
 		}
-        paragraph_feature = pl.read_csv(paragraph_feature_file, separator='\t')
+        paragraph_feature = pl.read_csv(paragraph_feature_file, separator='\t', dtypes={"sv_id": pl.Utf8})
         feature_df = sv_feature.join(align_feature, on="sv_id", how="inner").join(paragraph_feature, on="sv_id", how="inner")
     else:
         feature_dtype_change_dict = {

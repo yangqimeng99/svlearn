@@ -103,7 +103,7 @@ def main():
     transformers = [(feature, one_hot_encoders[feature], [feature]) for feature in categorical_features]
     column_transformer = ColumnTransformer(transformers=transformers, remainder='passthrough')
 
-    train_set_df = pl.read_csv(args.train_set, separator='\t', has_header=True, null_values=["-"])
+    train_set_df = pl.read_csv(args.train_set, separator='\t', has_header=True, null_values=["-"], dtypes={"sv_id": pl.Utf8})
     train_set_filted_df, input_train_num, filtered_train_num = pre_data(train_set_df,
                                                                        feature_dtype_change_dict,
                                                                        check_null,

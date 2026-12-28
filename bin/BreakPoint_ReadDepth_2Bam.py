@@ -349,8 +349,8 @@ def main(args=None):
 			ref_end = len(ref_seq) + ref_start
 			sv_type = record.info['SVTYPE']
 			ref_chr_len = len(ref_genome[chrom])
-			alt_chr_len = len(alt_genome[chrom])
 			alt_chrom, alt_start, alt_end = alt_sv_info[sv_id]
+			alt_chr_len = len(alt_genome[alt_chrom])
 
 			read_info_df = output_reads_alin_info(
 				sv_id, ref_bam, pse_bam, alt_sv_info, chrom, ref_start, ref_end, ref_chr_len, alt_chr_len, slop_length)
@@ -372,8 +372,8 @@ def main(args=None):
 				depth_list = np.sum(depths_region, axis=0)
 				depth = np.median(depth_list)
 			elif sv_type == "INS":
-				gc = alt_genome[chrom][alt_start:alt_end].gc
-				depths_region = pse_bam.count_coverage(chrom, alt_start, alt_end, quality_threshold = 20, read_callback=filter_reads)
+				gc = alt_genome[alt_chrom][alt_start:alt_end].gc
+				depths_region = pse_bam.count_coverage(alt_chrom, alt_start, alt_end, quality_threshold = 20, read_callback=filter_reads)
 				depth_list = np.sum(depths_region, axis=0)
 				depth = np.median(depth_list)
 			
@@ -387,9 +387,9 @@ def main(args=None):
 			ref_end_1k_depth = np.median(np.sum(ref_bam.count_coverage(
 				chrom, ref_end, ref_end_1k, quality_threshold = 20, read_callback=filter_reads), axis=0))
 			alt_front_1k_depth = np.median(np.sum(pse_bam.count_coverage(
-				chrom, alt_front_1k, alt_start, quality_threshold = 20, read_callback=filter_reads), axis=0))
+				alt_chrom, alt_front_1k, alt_start, quality_threshold = 20, read_callback=filter_reads), axis=0))
 			alt_end_1k_depth = np.median(np.sum(pse_bam.count_coverage(
-				chrom, alt_end, alt_end_1k, quality_threshold = 20, read_callback=filter_reads), axis=0))
+				alt_chrom, alt_end, alt_end_1k, quality_threshold = 20, read_callback=filter_reads), axis=0))
 
 			if (ref_front_1k_depth + alt_front_1k_depth) > 0:
 				front_depth = ref_front_1k_depth / (ref_front_1k_depth + alt_front_1k_depth)
@@ -475,7 +475,7 @@ def main(args=None):
 	current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 	print(current_time, "BreakPoint and ReadDepth feature extraction is complete!")
 
-	df_bp = pl.read_csv(bp_out_file,  separator="\t").select(["sv_id", "BP_lp_homref", "BP_lp_het", "BP_lp_homalt"])
+	df_bp = pl.read_csv(bp_out_file, separator="\t", dtypes={"sv_id": pl.Utf8}).select(["sv_id", "BP_lp_homref", "BP_lp_het", "BP_lp_homalt"])
 	df_rd = rd_genotype_df.select(["sv_id", "sv_gc_content", "front_depth","end_depth", "RD_lp_homref", "RD_lp_het", "RD_lp_homalt"])
 
 	sv_feature_df = df_rd.join(df_bp, on="sv_id", how="inner")

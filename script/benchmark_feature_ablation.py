@@ -98,7 +98,7 @@ def main(args=None):
     benchmark_out_file = parsed_args.out
 
   
-    geno_df = pl.read_csv(input_file, separator='\t')
+    geno_df = pl.read_csv(input_file, separator='\t', dtypes={"sv_id": pl.Utf8})
 
     geno_df = geno_df.filter(pl.col('GT_true')!='./.')
 

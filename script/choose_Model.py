@@ -79,7 +79,7 @@ def main(args=None):
 	output_dir_path = os.path.abspath(output_dir)
 	os.makedirs(output_dir_path, exist_ok=True)
 
-	train_set_df = pl.read_csv(train_set, separator='\t', has_header=True, null_values=["-"])
+	train_set_df = pl.read_csv(train_set, separator='\t', has_header=True, null_values=["-"], dtypes={"sv_id": pl.Utf8})
 
 	if other_feature == "paragraph":
 		current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

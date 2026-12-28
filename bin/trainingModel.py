@@ -151,7 +151,7 @@ def main(args=None):
 	output_dir_path = os.path.abspath(output_dir)
 	os.makedirs(output_dir_path, exist_ok=True)
 
-	train_set_df = pl.read_csv(train_set, separator='\t', has_header=True, null_values=["-"])
+	train_set_df = pl.read_csv(train_set, separator='\t', has_header=True, null_values=["-"], dtypes={"sv_id": pl.Utf8})
 
 	if other_feature == "paragraph":
 		current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -259,7 +259,7 @@ def main(args=None):
 		print(current_time, "ALL DONE!")
 		sys.exit(0)
 	else:
-		val_set_df = pl.read_csv(val_set, separator='\t', has_header=True, null_values=["-"])
+		val_set_df = pl.read_csv(val_set, separator='\t', has_header=True, null_values=["-"], dtypes={"sv_id": pl.Utf8})
 		val_set_filted_id_df, input_val_num, filtered_val_num, = pre_data(val_set_df, feature_dtype_change_dict, check_null, check_nan)
 		val_set_filted_df = val_set_filted_id_df.drop("sv_id")
 		current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
